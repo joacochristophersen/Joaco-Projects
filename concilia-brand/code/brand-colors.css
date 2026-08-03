@@ -1,0 +1,41 @@
+/* ---------------------------------------------------------------------------
+ * Tokens de marca ConcilIA — pegar en app/globals.css
+ *
+ * Los valores están muestreados pixel a pixel sobre el archivo original del
+ * logo, no estimados a ojo. Ver README.md ("Colores") para la diferencia con
+ * los hex que figuraban en el brief.
+ * ------------------------------------------------------------------------- */
+
+:root {
+  /* Azul del isotipo (la "C"). 7.15:1 sobre blanco. */
+  --brand-blue: #0034ff;
+  /* Azul marino del logotipo. 15.72:1 sobre blanco. */
+  --brand-navy: #001a65;
+
+  /* Color del logotipo según el fondo activo. */
+  --brand-wordmark: var(--brand-navy);
+  /* Azul utilitario (focus rings, links) sobre fondo claro. */
+  --brand-accent: var(--brand-blue);
+}
+
+.dark,
+:root[data-theme="dark"] {
+  /* El navy sobre slate-950 da 1.28:1 — ilegible. En oscuro el logotipo va en blanco. */
+  --brand-wordmark: #ffffff;
+  /* El azul puro sobre slate-950 da 2.82:1. Este aclarado llega a 5.46:1. */
+  --brand-accent: #4c7dff;
+}
+
+/* Si usás Tailwind v4, además exponelos como utilidades:
+ *
+ *   @theme {
+ *     --color-brand-blue: #0034ff;
+ *     --color-brand-navy: #001a65;
+ *   }
+ *
+ * …y después `text-brand-navy`, `bg-brand-blue`, etc.
+ *
+ * En Tailwind v3 el equivalente va en tailwind.config.ts:
+ *
+ *   theme: { extend: { colors: { brand: { blue: "#0034FF", navy: "#001A65" } } } }
+ */
