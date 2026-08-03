@@ -102,7 +102,26 @@ rings, links— usá `#4C7DFF` (5.46:1), que está en `brand-colors.css` como
 
 ## Cómo aplicarlo
 
-En la raíz de `conciliia-app`:
+Un comando, desde la raíz de `conciliia-app`:
+
+```bash
+bash /ruta/a/concilia-brand/apply.sh
+```
+
+`apply.sh` hace todo: copia los assets a `public/`, instala el favicon en
+`app/`, borra el `favicon.ico` viejo, agrega `components/logo.tsx`, appendea los
+tokens a `globals.css`, y edita el sidebar (reemplaza el cuadro del icono por el
+isotipo, envuelve el header en un `<Link href="/">`, corrige el typo de marca y
+limpia el import de `Sparkles` si quedó sin uso).
+
+Es idempotente y **no commitea ni pushea**: deja todo en el working tree para que
+lo revises con `git diff`. Ubica el sidebar buscando el texto "Administradores de
+Consorcios", y para envolver el header en `<Link>` hace matching balanceado de
+tags, así que agarra el `</div>` correcto y no el del bloque de texto interno.
+Si algún paso no matchea, lo reporta con `!!` y sigue, en vez de romper el
+archivo.
+
+### A mano, si preferís
 
 ```bash
 cp concilia-brand/assets/logo*.svg  public/
@@ -144,10 +163,26 @@ Por último, pegar los tokens de `brand-colors.css` en `app/globals.css`.
    La integración va sobre el sidebar; `topbar.example.tsx` queda por si querés
    una topbar en la landing pública.
 
-## Verificación de build
+## Verificación
 
-Los snippets no se pudieron compilar contra el proyecto real, porque el proyecto
-no está en este repo. Lo que sí se verificó: los SVG rasterizan correctamente
-(cairosvg) y el SVG que emite `logo.tsx` se extrajo y renderizó igual al
-original. Dependencias usadas: `next/link` y React — nada nuevo en
-`package.json`, así que no hay riesgo de romper el build por deps.
+El proyecto real no está en este repo, así que se verificó contra un mock de
+`conciliia-app` reconstruido a partir del HTML de producción: mismo `<aside>`,
+mismo header con el cuadro `bg-blue-600` + `<Sparkles />`, mismo Next 15.5.4 /
+React 19 / Tailwind v4.
+
+- `next build` **verde** con el kit aplicado. Next generó solo las rutas
+  `/icon.png` y `/apple-icon.png`, y emitió los `<link rel="icon">` y
+  `<link rel="apple-touch-icon">` sin tocar `metadata`.
+- `tsc --noEmit` limpio en `strict`, contra tipos reales de React 19 / Next 15.
+- El HTML prerenderizado sale con `<a href="/" aria-label="ConcilIA — ir al
+  inicio">` envolviendo el isotipo: el logo quedó clickeable.
+- El SVG que emite `logo.tsx` se renderizó a PNG y es idéntico al archivo
+  original de marca.
+- `apply.sh` corrido dos veces seguidas deja los archivos byte a byte iguales.
+
+Dependencias: `next/link` y React. Nada nuevo en `package.json`, así que no hay
+riesgo de romper el build de Vercel por deps.
+
+Lo único que no se pudo probar es el código real de `conciliia-app`: si tu
+sidebar difiere del que está en producción, `apply.sh` lo reporta con `!!` en vez
+de editar a ciegas.
